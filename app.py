@@ -3,12 +3,12 @@ import pandas as pd
 from datetime import date
 import io
 
-st.set_page_config(page_title="Référentiel HACCP & BPH - Réglementation Algérienne (DZ)", layout="wide")
+st.set_page_config(page_title="Référentiel HACCP & BPH - Algérie (DZ)", layout="wide")
 
 st.title("🇩🇿 Référentiel Réglementaire HACCP & BPH (Algérie)")
 st.markdown("Guide interactif des lois algériennes sur la sécurité sanitaire des aliments, les Bonnes Pratiques d'Hygiène (BPH) et le système HACCP.")
 
-# --- BASE DE DONNÉES RÉGLEMENTAIRE ALGERIENNE (DZ) ---
+# --- 1. BASE DE DONNÉES RÉGLEMENTAIRE ALGÉRIENNE ---
 reglementation_dz = (
     {
         "Texte de Loi": "Arrêté interministériel du 7 mai 2025",
@@ -60,46 +60,45 @@ reglementation_dz = (
     }
 )
 
-# --- CHECKLIST D'AUDIT INTERACTIF BPH & HACCP ---
+# --- 2. CHECKLIST D'AUDIT INTERACTIF ---
 checklist_audit = (
-    {"Catégorie": "1. Locaux & Infrastructures", "Exigence Réglementaire (DZ)": "Sols, murs et plafonds lisses, étanches, sans fissures ni moisissures (Arrêté 07/05/2025)", "Référence": "Arrêté 07/05/2025"},
-    {"Catégorie": "1. Locaux & Infrastructures", "Exigence Réglementaire (DZ)": "Éclairage suffisant muni de caches-néons protecteurs dans les zones de production", "Référence": "Arrêté 07/05/2025"},
-    {"Catégorie": "1. Locaux & Infrastructures", "Exigence Réglementaire (DZ)": "Siphons et avaloirs fonctionnels, grilles propres, absence d'eau stagnante", "Référence": "Décret 17-140"},
-    {"Catégorie": "2. Marche en avant & Flux", "Exigence Réglementaire (DZ)": "Respect de la marche en avant (pas de croisement propre/souillé) et accès restreint aux zones de production", "Référence": "Décret 17-140"},
-    {"Catégorie": "2. Marche en avant & Flux", "Exigence Réglementaire (DZ)": "Absence totale de cartons et d'alvéoles d'œufs en carton dans les chambres froides", "Référence": "BPH / Décret 17-140"},
-    {"Catégorie": "3. Maîtrise des Températures", "Exigence Réglementaire (DZ)": "Chambres froides positives (0°C à +4°C) et négatives (≤ -18°C) conformes avec relevés quotidiens", "Référence": "Arrêté 24/01/2017"},
-    {"Catégorie": "3. Maîtrise des Températures", "Exigence Réglementaire (DZ)": "Maintien en liaison chaude à ≥ +63°C et refroidissement rapide (< 2h de +63°C à +10°C)", "Référence": "Arrêté 24/01/2017"},
-    {"Catégorie": "4. Traçabilité & Réception", "Exigence Réglementaire (DZ)": "Contrôle à réception (température, intégrité, estampille vétérinaire, DLC/DDM)", "Référence": "Décret 13-378"},
-    {"Catégorie": "4. Traçabilité & Réception", "Exigence Réglementaire (DZ)": "Étiquetage secondaire (DLC interne) sur tous les produits entamés ou préparés et respect du FIFO", "Référence": "Décret 17-140"},
-    {"Catégorie": "4. Traçabilité & Réception", "Exigence Réglementaire (DZ)": "Prélèvement et conservation des plats témoins (petit-déjeuner, déjeuner, dîner)", "Référence": "Arrêté Plats Témoins"},
-    {"Catégorie": "5. Hygiène du Personnel", "Exigence Réglementaire (DZ)": "Port de la tenue complète et propre (coiffe, chaussures de sécurité, absence de bijoux/vernis)", "Référence": "Décret 17-140"},
-    {"Catégorie": "5. Hygiène du Personnel", "Exigence Réglementaire (DZ)": "Lave-mains équipés (commande non manuelle, savon bactéricide, essuie-mains à usage unique)", "Référence": "Arrêté 07/05/2025"},
-    {"Catégorie": "5. Hygiène du Personnel", "Exigence Réglementaire (DZ)": "Vestiaires du personnel propres, ventilés, douches fonctionnelles et casiers fermés", "Référence": "Arrêté 07/05/2025"},
-    {"Catégorie": "6. Nettoyage & Nuisibles", "Exigence Réglementaire (DZ)": "Plan de nettoyage et de désinfection (PND) appliqué et produits chimiques stockés à l'écart", "Référence": "Décret 17-140"},
-    {"Catégorie": "6. Nettoyage & Nuisibles", "Exigence Réglementaire (DZ)": "Plan de lutte contre les nuisibles (dératisation/désinsectisation) actif et absence d'infestation", "Référence": "Arrêté 07/05/2025"}
+    {"Catégorie": "1. Locaux & Infrastructures", "Exigence": "Sols, murs et plafonds lisses, étanches, sans fissures ni moisissures", "Référence": "Arrêté 07/05/2025"},
+    {"Catégorie": "1. Locaux & Infrastructures", "Exigence": "Éclairage suffisant muni de caches-néons protecteurs dans les zones de production", "Référence": "Arrêté 07/05/2025"},
+    {"Catégorie": "1. Locaux & Infrastructures", "Exigence": "Siphons et avaloirs fonctionnels, grilles propres, absence d'eau stagnante", "Référence": "Décret 17-140"},
+    {"Catégorie": "2. Marche en avant & Flux", "Exigence": "Respect de la marche en avant (pas de croisement propre/souillé) et accès restreint", "Référence": "Décret 17-140"},
+    {"Catégorie": "2. Marche en avant & Flux", "Exigence": "Absence totale de cartons et d'alvéoles d'œufs en carton dans les chambres froides", "Référence": "BPH / Décret 17-140"},
+    {"Catégorie": "3. Maîtrise des Températures", "Exigence": "Chambres froides positives (0°C à +4°C) et négatives (≤ -18°C) conformes", "Référence": "Arrêté 24/01/2017"},
+    {"Catégorie": "3. Maîtrise des Températures", "Exigence": "Maintien en liaison chaude à ≥ +63°C et refroidissement rapide (< 2h)", "Référence": "Arrêté 24/01/2017"},
+    {"Catégorie": "4. Traçabilité & Réception", "Exigence": "Contrôle à réception (température, intégrité, estampille vétérinaire, DLC/DDM)", "Référence": "Décret 13-378"},
+    {"Catégorie": "4. Traçabilité & Réception", "Exigence": "Étiquetage secondaire (DLC interne) sur tous les produits entamés et respect du FIFO", "Référence": "Décret 17-140"},
+    {"Catégorie": "4. Traçabilité & Réception", "Exigence": "Prélèvement et conservation des plats témoins (petit-déjeuner, déjeuner, dîner)", "Référence": "Arrêté Plats Témoins"},
+    {"Catégorie": "5. Hygiène du Personnel", "Exigence": "Port de la tenue complète et propre (coiffe, chaussures de sécurité, sans bijoux)", "Référence": "Décret 17-140"},
+    {"Catégorie": "5. Hygiène du Personnel", "Exigence": "Lave-mains équipés (commande non manuelle, savon bactéricide, essuie-mains)", "Référence": "Arrêté 07/05/2025"},
+    {"Catégorie": "5. Hygiène du Personnel", "Exigence": "Vestiaires du personnel propres, ventilés, douches fonctionnelles et casiers fermés", "Référence": "Arrêté 07/05/2025"},
+    {"Catégorie": "6. Nettoyage & Nuisibles", "Exigence": "Plan de nettoyage et de désinfection (PND) appliqué et produits chimiques isolés", "Référence": "Décret 17-140"},
+    {"Catégorie": "6. Nettoyage & Nuisibles", "Exigence": "Plan de lutte contre les nuisibles actif et absence totale d'infestation", "Référence": "Arrêté 07/05/2025"}
 )
 
-# --- ONGLETS DE L'APPLICATION ---
+# --- 3. INTERFACE À ONGLETS ---
 onglet1, onglet2, onglet3 = st.tabs(("📚 Textes de Loi Algériens (DZ)", "✅ Grille d'Audit BPH & HACCP", "🌡️ Barème des Températures (DZ)"))
 
 with onglet1:
     st.subheader("Synthèse de la législation algérienne en vigueur")
     df_lois = pd.DataFrame(reglementation_dz)
-    
-    filtre_domaine = st.multiselect("Filtrer par domaine :", options=df_lois["Domaine"].unique(), default=df_lois["Domaine"].unique())
+    domaines_dispo = tuple(df_lois["Domaine"].unique())
+    filtre_domaine = st.multiselect("Filtrer par domaine :", options=domaines_dispo, default=domaines_dispo)
     df_lois_filtre = df_lois[df_lois["Domaine"].isin(filtre_domaine)]
-    
     st.dataframe(df_lois_filtre, use_container_width=True, hide_index=True)
 
 with onglet2:
     st.subheader("Grille de contrôle réglementaire (Auto-évaluation)")
-    st.markdown("Cochez le statut de chaque exigence pour calculer votre taux de conformité et exporter le rapport.")
+    st.markdown("Sélectionnez le statut de chaque exigence pour calculer votre taux de conformité et exporter le bilan.")
     
     resultats_audit = []
     for i, item in enumerate(checklist_audit):
         col1, col2, col3 = st.columns((3, 1, 2))
         with col1:
-            st.markdown(f"**{item['Catégorie']}** — {item['Exigence Réglementaire (DZ)']} *({item['Référence']})*")
+            st.markdown(f"**{item['Catégorie']}** — {item['Exigence']} *({item['Référence']})*")
         with col2:
             statut = st.selectbox("Statut", ("Conforme", "Non Conforme", "Non Applicable"), key=f"statut_{i}", label_visibility="collapsed")
         with col3:
@@ -107,8 +106,8 @@ with onglet2:
         
         resultats_audit.append({
             "Catégorie": item["Catégorie"],
-            "Exigence": item["Exigence Réglementaire (DZ)"],
-            "Loi / Référence": item["Référence"],
+            "Exigence": item["Exigence"],
+            "Référence": item["Référence"],
             "Statut": statut,
             "Observation": obs
         })
@@ -116,7 +115,6 @@ with onglet2:
 
     df_audit = pd.DataFrame(resultats_audit)
     
-    # Calcul du score de conformité
     nb_conformes = len(df_audit[df_audit["Statut"] == "Conforme"])
     nb_non_conformes = len(df_audit[df_audit["Statut"] == "Non Conforme"])
     total_evalue = nb_conformes + nb_non_conformes
@@ -127,7 +125,6 @@ with onglet2:
     col_m2.metric("Points Conformes", nb_conformes)
     col_m3.metric("Non-Conformités", nb_non_conformes)
 
-    # Export Excel
     output = io.BytesIO()
     with pd.ExcelWriter(output, engine="openpyxl") as writer:
         df_audit.to_excel(writer, index=False, sheet_name="Audit_HACCP_DZ")
@@ -140,8 +137,6 @@ with onglet2:
     )
 
 with onglet3:
-    st.subheader("Températures réglementaires de conservation (Arrêté du 24 janvier 2017)")
-    with onglet3:
     st.subheader("Températures réglementaires de conservation (Arrêté du 24 janvier 2017)")
     temp_data = pd.DataFrame({
         "Catégorie de denrée": (
@@ -159,8 +154,3 @@ with onglet3:
             "0 °C à +4 °C",
             "0 °C à +3 °C",
             "0 °C à +4 °C",
-            "≤ -18 °C",
-            "≥ +63 °C"
-        )
-    })
-    st.table(temp_data)
