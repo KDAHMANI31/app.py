@@ -154,3 +154,9 @@ with onglet3:
             "0 °C à +4 °C",
             "0 °C à +3 °C",
             "0 °C à +4 °C",
+            "Inférieure ou égale à -18 °C",
+            "Supérieure ou égale à +63 °C"
+        )
+    })
+    st.table(temp_data)
+
