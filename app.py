@@ -141,4 +141,26 @@ with onglet2:
 
 with onglet3:
     st.subheader("Températures réglementaires de conservation (Arrêté du 24 janvier 2017)")
-    temp_data = (
+    with onglet3:
+    st.subheader("Températures réglementaires de conservation (Arrêté du 24 janvier 2017)")
+    temp_data = pd.DataFrame({
+        "Catégorie de denrée": (
+            "Viandes hachées et préparations de viandes",
+            "Poissons frais, crustacés et mollusques",
+            "Viandes fraîches (boucherie) et volailles",
+            "Plats cuisinés élaborés à l'avance (PCEA) réfrigérés",
+            "Produits laitiers frais, desserts lactés et pâtisseries à la crème",
+            "Produits surgelés et glaces",
+            "Plats maintenus en liaison chaude"
+        ),
+        "Température réglementaire": (
+            "0 °C à +2 °C",
+            "0 °C à +2 °C (sous glace fondante)",
+            "0 °C à +4 °C",
+            "0 °C à +3 °C",
+            "0 °C à +4 °C",
+            "≤ -18 °C",
+            "≥ +63 °C"
+        )
+    })
+    st.table(temp_data)
