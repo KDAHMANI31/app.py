@@ -9,7 +9,6 @@ st.set_page_config(page_title="Référentiel HACCP & BPH - Algérie (DZ)", layou
 st.title("🇩🇿 Référentiel Réglementaire HACCP & BPH (Algérie)")
 st.markdown("Base juridique complète de la sécurité sanitaire des aliments (DZ), grille d'audit interactive et export **Excel professionnel**.")
 
-# 1. LOIS ET DÉCRETS ALGÉRIENS (DZ)
 lois_dz = (
     ("Arrêté interministériel du 7 mai 2025", "JO 2025", "BPH & Locaux", "Hygiène en restauration : locaux lisses/étanches, caches-néons, évacuations anti-refoulement, vestiaires ventilés avec douches/casiers, lutte nuisibles, chaîne du froid."),
     ("Décret exécutif n° 17-140 du 11 avril 2017", "JO n° 24 (2017)", "HACCP & BPH", "Obligation des BPH et du système HACCP : marche en avant, séparation propre/souillé, hygiène du personnel, visite médicale, eau potable et gestion des déchets."),
@@ -24,7 +23,6 @@ lois_dz = (
     ("Décret exécutif n° 05-09 du 8 janvier 2005", "JO n° 04 (2005)", "Sécurité (CPHS)", "Commission Paritaire d'Hygiène et de Sécurité (dès 9 travailleurs) : inspections mensuelles, sécurité machines, incendie et port des EPI.")
 )
 
-# 2. GRILLE D'AUDIT BPH & HACCP
 audit_items = (
     ("1. Locaux & Infrastructures", "Sols, murs et plafonds lisses, étanches, sans fissures ni moisissures", "Arrêté 07/05/2025"),
     ("1. Locaux & Infrastructures", "Éclairage suffisant muni de caches-néons protecteurs en zones de production", "Arrêté 07/05/2025"),
@@ -44,7 +42,6 @@ audit_items = (
     ("7. Analyses & CPHS", "Respect des critères microbiologiques (aliments/surfaces) et sécurité CPHS", "Arrêté 04/10/2016 & Décret 05-09")
 )
 
-# 3. BARÈME TEMPÉRATURES
 temperatures_dz = (
     ("Viandes hachées et préparations de viandes", "0 C à +2 C", "Arrêté du 24/01/2017"),
     ("Poissons frais, crustacés et mollusques", "0 C à +2 C (sous glace fondante)", "Arrêté du 24/01/2017"),
@@ -54,43 +51,38 @@ temperatures_dz = (
     ("Produits surgelés et glaces", "Inférieure ou égale à -18 C", "Arrêté du 24/01/2017"),
     ("Plats maintenus en liaison chaude", "Supérieure ou égale à +63 C", "Arrêté du 24/01/2017")
 )
+def style_onglet(ws, titre_banniere, entetes, largeurs, lignes_donnees, col_statut=None):
+    nb_cols = len(entetes)
+    derniere_col = chr(64 + nb_cols)
+    ws.merge_cells(f"A1:{derniere_col}1")
+    ws["A1"] = titre_banniere
+    ws["A1"].font = Font(name="Calibri", size=13, bold=True, color="FFFFFF")
+    ws["A1"].fill = PatternFill(start_color="1B365D", end_color="1B365D", fill_type="solid")
+    ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
+    ws.row_dimensions[1].height = 35
+    ws.row_dimensions[3].height = 28
 
-# 4. GÉNÉRATION EXCEL PROFESSIONNEL MULTI-ONGLETS
-def generer_excel_pro(df_audit, taux):
-    wb = Workbook()
-    f_titre = Font(name="Calibri", size=13, bold=True, color="FFFFFF")
-    bg_titre = PatternFill(start_color="1B365D", end_color="1B365D", fill_type="solid")
-    f_head = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
-    bg_head = PatternFill(start_color="2C5282", end_color="2C5282", fill_type="solid")
-    bg_pair = PatternFill(start_color="F7FAFC", end_color="F7FAFC", fill_type="solid")
-    bg_impair = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
-    bord = Border(left=Side(style='thin', color='CBD5E0'), right=Side(style='thin', color='CBD5E0'), top=Side(style='thin', color='CBD5E0'), bottom=Side(style='thin', color='CBD5E0'))
+    bord = Border(left=Side(style="thin", color="CBD5E0"), right=Side(style="thin", color="CBD5E0"), top=Side(style="thin", color="CBD5E0"), bottom=Side(style="thin", color="CBD5E0"))
+    for c_i, h in enumerate(entetes, 1):
+        c = ws.cell(row=3, column=c_i, value=h)
+        c.font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+        c.fill = PatternFill(start_color="2C5282", end_color="2C5282", fill_type="solid")
+        c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c.border = bord
 
-    # Onglet 1 : Audit
-    ws1 = wb.active
-    ws1.title = "1. Audit HACCP & BPH"
-    ws1.merge_cells("A1:E1")
-    ws1["A1"] = f"AUDIT RÉGLEMENTAIRE HACCP & BPH (DZ) - {date.today().strftime('%d/%m/%Y')} | CONFORMITÉ : {taux} %"
-    ws1["A1"].font, ws1["A1"].fill, ws1["A1"].alignment = f_titre, bg_titre, Alignment(horizontal="center", vertical="center")
-    ws1.row_dimensions[1].height = 35
-    ws1.row_dimensions[3].height = 28
+    for idx_col, w in enumerate(largeurs, 1):
+        ws.column_dimensions[chr(64 + idx_col)].width = w
 
-    for c_i, h in enumerate(("Catégorie", "Exigence Réglementaire", "Référence Loi", "Statut", "Observation"), 1):
-        c = ws1.cell(row=3, column=c_i, value=h)
-        c.font, c.fill, c.border, c.alignment = f_head, bg_head, bord, Alignment(horizontal="center", vertical="center", wrap_text=True)
-
-    for col_l, w in (("A", 26), ("B", 50), ("C", 24), ("D", 18), ("E", 35)):
-        ws1.column_dimensions[col_l].width = w
-
-    for r_i, row in df_audit.iterrows():
-        er = r_i + 4
-        ws1.row_dimensions[er].height = 35
-        bg = bg_pair if er % 2 == 0 else bg_impair
-        for c_i, val in enumerate((row["Catégorie"], row["Exigence"], row["Référence"], row["Statut"], row["Observation"]), 1):
-            c = ws1.cell(row=er, column=c_i, value=val)
-            c.border, c.fill, c.font = bord, bg, Font(name="Calibri", size=11)
-            c.alignment = Alignment(horizontal="center" if c_i in (3, 4) else "left", vertical="center", wrap_text=True)
-            if c_i == 4:
+    for r_i, ligne in enumerate(lignes_donnees, start=4):
+        ws.row_dimensions[r_i].height = 42
+        bg = PatternFill(start_color="F7FAFC" if r_i % 2 == 0 else "FFFFFF", end_color="F7FAFC" if r_i % 2 == 0 else "FFFFFF", fill_type="solid")
+        for c_i, val in enumerate(ligne, 1):
+            c = ws.cell(row=r_i, column=c_i, value=val)
+            c.border = bord
+            c.fill = bg
+            c.font = Font(name="Calibri", size=11, bold=(c_i == 1))
+            c.alignment = Alignment(horizontal="center" if c_i == col_statut else "left", vertical="center", wrap_text=True)
+            if col_statut and c_i == col_statut:
                 if val == "Conforme":
                     c.fill = PatternFill(start_color="C6F6D5", end_color="C6F6D5", fill_type="solid")
                     c.font = Font(name="Calibri", size=11, bold=True, color="22543D")
@@ -98,64 +90,27 @@ def generer_excel_pro(df_audit, taux):
                     c.fill = PatternFill(start_color="FED7D7", end_color="FED7D7", fill_type="solid")
                     c.font = Font(name="Calibri", size=11, bold=True, color="822727")
 
-    # Onglet 2 : Lois DZ
+def generer_excel_pro(df_audit, taux):
+    wb = Workbook()
+    ws1 = wb.active
+    ws1.title = "1. Audit HACCP & BPH"
+    style_onglet(ws1, f"AUDIT HACCP & BPH (DZ) - {date.today().strftime('%d/%m/%Y')} | CONFORMITÉ : {taux} %", ("Catégorie", "Exigence Réglementaire", "Référence Loi", "Statut", "Observation"), (26, 50, 24, 18, 35), df_audit.values.tolist(), col_statut=4)
+
     ws2 = wb.create_sheet(title="2. Lois et Décrets DZ")
-    ws2.merge_cells("A1:D1")
-    ws2["A1"] = "RECUEIL COMPLET DES LOIS ET DÉCRETS ALGÉRIENS (HYGIÈNE, BPH, HACCP & CPHS)"
-    ws2["A1"].font, ws2["A1"].fill, ws2["A1"].alignment = f_titre, bg_titre, Alignment(horizontal="center", vertical="center")
-    ws2.row_dimensions[1].height = 35
-    ws2.row_dimensions[3].height = 28
+    style_onglet(ws2, "RECUEIL COMPLET DES LOIS ET DÉCRETS ALGÉRIENS (HYGIÈNE, BPH, HACCP & CPHS)", ("Texte de Loi / Décret", "Publication", "Domaine", "Exigences Clés Réglementaires"), (36, 18, 22, 75), lois_dz)
 
-    for c_i, h in enumerate(("Texte de Loi / Décret", "Publication", "Domaine", "Exigences Clés Réglementaires"), 1):
-        c = ws2.cell(row=3, column=c_i, value=h)
-        c.font, c.fill, c.border, c.alignment = f_head, bg_head, bord, Alignment(horizontal="center", vertical="center", wrap_text=True)
-
-    for col_l, w in (("A", 36), ("B", 18), ("C", 22), ("D", 75)):
-        ws2.column_dimensions[col_l].width = w
-
-    for idx, loi in enumerate(lois_dz, start=4):
-        ws2.row_dimensions[idx].height = 48
-        bg = bg_pair if idx % 2 == 0 else bg_impair
-        for c_i, val in enumerate(loi, 1):
-            c = ws2.cell(row=idx, column=c_i, value=val)
-            c.border, c.fill = bord, bg
-            c.font = Font(name="Calibri", size=11, bold=(c_i == 1))
-            c.alignment = Alignment(horizontal="center" if c_i in (2, 3) else "left", vertical="center", wrap_text=True)
-    # Onglet 3 : Températures
     ws3 = wb.create_sheet(title="3. Barème Températures")
-    ws3.merge_cells("A1:C1")
-    ws3["A1"] = "BARÈME LÉGAL DES TEMPÉRATURES DE CONSERVATION (ARRÊTÉ DU 24 JANVIER 2017)"
-    ws3["A1"].font, ws3["A1"].fill, ws3["A1"].alignment = f_titre, bg_titre, Alignment(horizontal="center", vertical="center")
-    ws3.row_dimensions[1].height = 35
-    ws3.row_dimensions[3].height = 28
-
-    for c_i, h in enumerate(("Catégorie de denrée", "Température réglementaire", "Référence légale"), 1):
-        c = ws3.cell(row=3, column=c_i, value=h)
-        c.font, c.fill, c.border, c.alignment = f_head, bg_head, bord, Alignment(horizontal="center", vertical="center", wrap_text=True)
-
-    for col_l, w in (("A", 52), ("B", 32), ("C", 25)):
-        ws3.column_dimensions[col_l].width = w
-
-    for idx, t in enumerate(temperatures_dz, start=4):
-        ws3.row_dimensions[idx].height = 30
-        bg = bg_pair if idx % 2 == 0 else bg_impair
-        for c_i, val in enumerate(t, 1):
-            c = ws3.cell(row=idx, column=c_i, value=val)
-            c.border, c.fill = bord, bg
-            c.font = Font(name="Calibri", size=11, bold=(c_i == 2))
-            c.alignment = Alignment(horizontal="center" if c_i in (2, 3) else "left", vertical="center", wrap_text=True)
+    style_onglet(ws3, "BARÈME LÉGAL DES TEMPÉRATURES DE CONSERVATION (ARRÊTÉ DU 24 JANVIER 2017)", ("Catégorie de denrée", "Température réglementaire", "Référence légale"), (52, 32, 25), temperatures_dz)
 
     out = io.BytesIO()
     wb.save(out)
     return out.getvalue()
 
-# 5. AFFICHAGE DES ONGLETS STREAMLIT
 tab1, tab2, tab3 = st.tabs(("📚 Lois & Décrets (DZ)", "✅ Grille d'Audit & Export Excel", "🌡️ Barème Températures"))
 
 with tab1:
     st.subheader("Synthèse officielle de la réglementation algérienne")
-    df_lois = pd.DataFrame(lois_dz, columns=("Texte de Loi / Décret", "Publication", "Domaine", "Exigences Clés Réglementaires"))
-    st.dataframe(df_lois, use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(lois_dz, columns=("Texte de Loi / Décret", "Publication", "Domaine", "Exigences Clés Réglementaires")), use_container_width=True, hide_index=True)
 
 with tab2:
     st.subheader("Grille d'auto-évaluation réglementaire")
@@ -187,5 +142,4 @@ with tab2:
 
 with tab3:
     st.subheader("Températures légales de conservation (Arrêté du 24 janvier 2017)")
-    df_temp = pd.DataFrame(temperatures_dz, columns=("Catégorie de denrée", "Température réglementaire", "Référence légale"))
-    st.table(df_temp)
+    st.table(pd.DataFrame(temperatures_dz, columns=("Catégorie de denrée", "Température réglementaire", "Référence légale")))
