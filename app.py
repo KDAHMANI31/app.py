@@ -121,3 +121,71 @@ def generer_excel_pro(df_audit, taux):
             c.border, c.fill = bord, bg
             c.font = Font(name="Calibri", size=11, bold=(c_i == 1))
             c.alignment = Alignment(horizontal="center" if c_i in (2, 3) else "left", vertical="center", wrap_text=True)
+    # Onglet 3 : Températures
+    ws3 = wb.create_sheet(title="3. Barème Températures")
+    ws3.merge_cells("A1:C1")
+    ws3["A1"] = "BARÈME LÉGAL DES TEMPÉRATURES DE CONSERVATION (ARRÊTÉ DU 24 JANVIER 2017)"
+    ws3["A1"].font, ws3["A1"].fill, ws3["A1"].alignment = f_titre, bg_titre, Alignment(horizontal="center", vertical="center")
+    ws3.row_dimensions[1].height = 35
+    ws3.row_dimensions[3].height = 28
+
+    for c_i, h in enumerate(("Catégorie de denrée", "Température réglementaire", "Référence légale"), 1):
+        c = ws3.cell(row=3, column=c_i, value=h)
+        c.font, c.fill, c.border, c.alignment = f_head, bg_head, bord, Alignment(horizontal="center", vertical="center", wrap_text=True)
+
+    for col_l, w in (("A", 52), ("B", 32), ("C", 25)):
+        ws3.column_dimensions[col_l].width = w
+
+    for idx, t in enumerate(temperatures_dz, start=4):
+        ws3.row_dimensions[idx].height = 30
+        bg = bg_pair if idx % 2 == 0 else bg_impair
+        for c_i, val in enumerate(t, 1):
+            c = ws3.cell(row=idx, column=c_i, value=val)
+            c.border, c.fill = bord, bg
+            c.font = Font(name="Calibri", size=11, bold=(c_i == 2))
+            c.alignment = Alignment(horizontal="center" if c_i in (2, 3) else "left", vertical="center", wrap_text=True)
+
+    out = io.BytesIO()
+    wb.save(out)
+    return out.getvalue()
+
+# 5. AFFICHAGE DES ONGLETS STREAMLIT
+tab1, tab2, tab3 = st.tabs(("📚 Lois & Décrets (DZ)", "✅ Grille d'Audit & Export Excel", "🌡️ Barème Températures"))
+
+with tab1:
+    st.subheader("Synthèse officielle de la réglementation algérienne")
+    df_lois = pd.DataFrame(lois_dz, columns=("Texte de Loi / Décret", "Publication", "Domaine", "Exigences Clés Réglementaires"))
+    st.dataframe(df_lois, use_container_width=True, hide_index=True)
+
+with tab2:
+    st.subheader("Grille d'auto-évaluation réglementaire")
+    lignes_audit = list()
+    for i, (cat, ex, ref) in enumerate(audit_items):
+        c1, c2, c3 = st.columns((3, 1, 2))
+        c1.markdown(f"**{cat}** — {ex} *({ref})*")
+        statut = c2.selectbox("Statut", ("Conforme", "Non Conforme", "Non Applicable"), key=f"s_{i}", label_visibility="collapsed")
+        obs = c3.text_input("Observation", placeholder="Zone ou action...", key=f"o_{i}", label_visibility="collapsed")
+        lignes_audit.append({"Catégorie": cat, "Exigence": ex, "Référence": ref, "Statut": statut, "Observation": obs})
+        st.divider()
+
+    df_res = pd.DataFrame(lignes_audit)
+    ok = len(df_res[df_res["Statut"] == "Conforme"])
+    ko = len(df_res[df_res["Statut"] == "Non Conforme"])
+    taux = round((ok / (ok + ko)) * 100, 1) if (ok + ko) > 0 else 100.0
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Taux de Conformité", f"{taux} %")
+    m2.metric("Points Conformes", ok)
+    m3.metric("Non-Conformités", ko)
+
+    st.download_button(
+        label="📥 Télécharger le Classeur Excel Pro Coloré (Audit + Lois DZ + Températures)",
+        data=generer_excel_pro(df_res, taux),
+        file_name=f"Audit_Reglementaire_HACCP_DZ_{date.today().strftime('%d_%m_%Y')}.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+
+with tab3:
+    st.subheader("Températures légales de conservation (Arrêté du 24 janvier 2017)")
+    df_temp = pd.DataFrame(temperatures_dz, columns=("Catégorie de denrée", "Température réglementaire", "Référence légale"))
+    st.table(df_temp)
