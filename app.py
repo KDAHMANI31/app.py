@@ -288,12 +288,11 @@ with onglet1:
     filtre_domaine = st.multiselect("Filtrer par domaine :", options=domaines_dispo, default=domaines_dispo)
     df_lois_filtre = df_lois[df_lois["Domaine"].isin(filtre_domaine)]
     st.dataframe(df_lois_filtre, use_container_width=True, hide_index=True)
-
 with onglet2:
     st.subheader("Grille de contrôle réglementaire (Auto-évaluation)")
     st.markdown("Évaluez chaque exigence ci-dessous, puis téléchargez votre **classeur Excel complet et coloré (3 onglets)**.")
 
-    resultats_audit = []
+    resultats_audit = list()
     for i, item in enumerate(checklist_audit):
         col1, col2, col3 = st.columns((3, 1, 2))
         with col1:
@@ -303,7 +302,41 @@ with onglet2:
         with col3:
             obs = st.text_input("Observation", placeholder="Précision, zone ou action...", key=f"obs_{i}", label_visibility="collapsed")
 
-        resultats_audit.append({
+        ligne_audit = {
+            "Catégorie": item["Catégorie"],
+            "Exigence": item["Exigence"],
+            "Référence": item["Référence"],
+            "Statut": statut,
+            "Observation": obs
+        }
+        resultats_audit.append(ligne_audit)
+        st.divider()
+
+    df_audit = pd.DataFrame(resultats_audit)
+
+    nb_conformes = len(df_audit[df_audit["Statut"] == "Conforme"])
+    nb_non_conformes = len(df_audit[df_audit["Statut"] == "Non Conforme"])
+    total_evalue = nb_conformes + nb_non_conformes
+    taux = round((nb_conformes / total_evalue) * 100, 1) if total_evalue > 0 else 100.0
+
+    col_m1, col_m2, col_m3 = st.columns(3)
+    col_m1.metric("Taux de Conformité", f"{taux} %")
+    col_m2.metric("Points Conformes", nb_conformes)
+    col_m3.metric("Non-Conformités", nb_non_conformes)
+
+    excel_pro_bytes = creer_excel_reglementaire_pro(df_audit, taux)
+
+    st.download_button(
+        label="📥 Télécharger le Classeur Excel Pro Coloré (Audit + Lois DZ + Températures)",
+        data=excel_pro_bytes,
+        file_name=f"Referentiel_Audit_HACCP_DZ_{date.today().strftime('%d_%m_%Y')}.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+
+with onglet3:
+    st.subheader("Températures réglementaires de conservation (Arrêté du 24 janvier 2017)")
+    st.table(pd.DataFrame(temp_data_list))
+
             "Catégorie": item["Catégorie"],
             "Exigence": item["Exigence"],
             "Référence": item["Référence"],
